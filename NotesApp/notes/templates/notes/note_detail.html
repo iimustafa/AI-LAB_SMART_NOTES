@@ -3,8 +3,80 @@
 {% block title %}{{ note.title }}{% endblock %}
 
 {% block content %}
-<h1>{{ note.title }}</h1>
-<p>{{ note.created_at|date:"j M Y" }}</p>
+<div class="desk">
+  <article class="paper">
+    <div class="cover">{% include "notes/_picture.html" %}</div>
+    <header dir="auto">
+      <h1 style="view-transition-name: note-{{ note.pk }}">{{ note.title }}</h1>
+      <p class="date"><bdi>{% if note.published_on %}Article published {{ note.published_on|date:"j F Y" }}{% else %}{{ note.created_at|date:"j M Y" }}{% endif %}</bdi></p>
+    </header>
+    <div class="body" dir="auto">{{ note.body|linebreaks }}</div>
+    <div class="row">
+      <a class="button" href="{% url 'note_edit' note.pk %}">Edit</a>
+      <a class="button danger" href="{% url 'note_delete' note.pk %}" data-dialog="delete-dialog">Delete</a>
+    </div>
+    {% if note.source_url %}
+    <footer class="source">
+      <a href="{{ note.source_url }}" target="_blank" rel="noopener noreferrer">Read the original article</a>
+      <span>{{ note.source_name }}</span>
+      <span>The AI wrote this note from the article, so check important facts there.</span>
+    </footer>
+    {% endif %}
+  </article>
 
-{{ note.body|linebreaks }}
+  <aside class="margin paper" aria-label="AI help">
+    <section id="summary" tabindex="-1" aria-live="polite">
+      <h2 class="keep">Summary</h2>
+      {% include "notes/_thinking.html" with text="Reading your note…" %}
+      {% if note.summary %}<div class="ai" dir="auto"><span class="marker">{{ note.summary|linebreaksbr }}</span></div>{% endif %}
+      <form class="keep" method="post" action="{% url 'note_summarize' note.pk %}" data-ai="#summary">
+        {% csrf_token %}
+        <button type="submit">{% if note.summary %}Summarize again{% else %}Summarize{% endif %}</button>
+      </form>
+    </section>
+
+    <section id="tags" tabindex="-1" aria-live="polite">
+      <h2 class="keep">Tags</h2>
+      {% include "notes/_thinking.html" with text="Choosing tags…" %}
+      {% if note.tags %}<div class="tags">{% for tag in note.tags %}<bdi class="tag" style="--i: {{ forloop.counter0 }}">{{ tag }}</bdi>{% endfor %}</div>{% endif %}
+      <form class="keep" method="post" action="{% url 'note_tags' note.pk %}" data-ai="#tags">
+        {% csrf_token %}
+        <button type="submit">{% if note.tags %}Suggest new tags{% else %}Suggest tags{% endif %}</button>
+      </form>
+    </section>
+
+    <section>
+      <h2><label for="id_question">Ask about this note</label></h2>
+      <form method="post" action="{% url 'note_ask' note.pk %}" data-ai="#answer">
+        {% csrf_token %}
+        <div class="chips">
+          <button type="button" data-question="What are the main points?">Main points</button>
+          <button type="button" data-question="Explain this note in simpler words.">Explain simply</button>
+          <button type="button" data-question="What is missing or unclear in this note?">What’s missing?</button>
+        </div>
+        <div class="ask-line">{{ form.question }}<button type="submit" class="primary">Ask</button></div>
+        {{ form.question.errors }}
+      </form>
+      <div id="answer" tabindex="-1" aria-live="polite">
+        {% include "notes/_thinking.html" with text="Looking in this note…" %}
+        {% if answer %}
+        <p class="asked" dir="auto">{{ form.question.value }}</p>
+        <div class="ai" dir="auto"><span class="marker">{{ answer|linebreaksbr }}</span></div>
+        {% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title">
+  <h2 id="delete-title">Delete this note?</h2>
+  <p>“<bdi>{{ note.title }}</bdi>” will be gone for good.</p>
+  <div class="row">
+    <form method="dialog"><button type="submit" autofocus>Keep it</button></form>
+    <form method="post" action="{% url 'note_delete' note.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="danger primary">Delete note</button>
+    </form>
+  </div>
+</dialog>
 {% endblock %}

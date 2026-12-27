@@ -1,13 +1,25 @@
 {% extends "notes/base.html" %}
 
-{% block title %}New note{% endblock %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block banner %}
+<div class="page-head narrow">
+    <h1>{{ heading }}</h1>
+</div>
+{% endblock %}
 
 {% block content %}
-<h1>New note</h1>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-</form>
+<div class="narrow">
+  <form method="post" id="editor" class="paper">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field"><label for="id_title">Title</label>{{ form.title }}{{ form.title.errors }}</div>
+    <div class="field"><label for="id_body">Note</label>{{ form.body }}{{ form.body.errors }}</div>
+    <div class="row">
+      <button type="submit" class="primary">Save note</button>
+      <a class="button" href="{% if note %}{% url 'note_detail' note.pk %}{% else %}{% url 'note_list' %}{% endif %}">Cancel</a>
+      <span class="quiet" id="word-count"></span>
+    </div>
+  </form>
+</div>
 {% endblock %}

@@ -1,0 +1,1 @@
+{% load static %}<span class="art tone-{{ note.tone }}"><img src="{% static note.art %}" alt="">{% if note.image_url %}<img class="photo" src="{{ note.image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.add('ready')" onerror="this.remove()">{% endif %}</span>

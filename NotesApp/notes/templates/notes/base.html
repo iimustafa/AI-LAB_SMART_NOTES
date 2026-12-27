@@ -1,25 +1,36 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}Smart Notes{% endblock %}</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
-    a { color: #0b5cad; }
-    input[type=text], textarea { width: 100%; box-sizing: border-box; padding: 0.5rem; font: inherit; }
-    button { padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
-    .box { background: #eef5fc; border-radius: 8px; padding: 0.75rem 1rem; margin: 1rem 0; }
-    .message { background: #fdecea; border-radius: 8px; padding: 0.75rem 1rem; }
-  </style>
+  <link rel="icon" href="{% static 'notes/icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'notes/style.css' %}">
+  <script src="{% static 'notes/app.js' %}" defer></script>
 </head>
-<body>
-  <p><a href="{% url 'note_list' %}">All notes</a> | <a href="{% url 'note_create' %}">New note</a></p>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Skip to content</a>
+  {% with page=request.resolver_match.url_name %}
+  <div class="band">
+  <header class="top">
+    <a class="brand" href="{% url 'note_list' %}"><img src="{% static 'notes/icon.svg' %}" alt="" width="32" height="32">Smart Notes</a>
+    <nav class="nav" aria-label="Main">
+      <a href="{% url 'note_list' %}" {% if page == 'note_list' %}aria-current="page"{% endif %}>Notes</a>
+      <a href="{% url 'ask_notes' %}" {% if page == 'ask_notes' %}aria-current="page"{% endif %}>Ask my notes</a>
+      <a href="{% url 'idea_mixer' %}" {% if page == 'idea_mixer' %}aria-current="page"{% endif %}>Idea mixer</a>
+    </nav>
+    {% if page != 'note_create' %}<a class="button on-band" href="{% url 'note_create' %}">New note</a>{% endif %}
+  </header>
+  {% block banner %}{% endblock %}
+  </div>
+  {% endwith %}
 
-  {% for message in messages %}
-    <p class="message">{{ message }}</p>
-  {% endfor %}
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
 
-  {% block content %}{% endblock %}
+  <div id="toasts" role="status">
+    {% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}
+  </div>
 </body>
 </html>

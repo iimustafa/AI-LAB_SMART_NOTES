@@ -1,0 +1,38 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Ask my notes{% endblock %}
+
+{% block banner %}
+<div class="page-head narrow">
+    <h1><label for="id_question">Ask my notes</label></h1>
+    <p>The AI reads all your notes, answers, and shows which ones it used.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="narrow">
+  <form class="paper" method="post" action="{% url 'ask_notes' %}" data-ai="#answer">
+    {% csrf_token %}
+    <div class="chips">
+      <button type="button" data-question="What do I still need to do?">What do I still need to do?</button>
+      <button type="button" data-question="Which topics do my notes cover?">Which topics do my notes cover?</button>
+      <button type="button" data-question="What dates and deadlines are in my notes?">Dates and deadlines</button>
+    </div>
+    <div class="ask-line">{{ form.question }}<button type="submit" class="primary">Ask</button></div>
+    {{ form.question.errors }}
+  </form>
+  <div id="answer" tabindex="-1" aria-live="polite">
+    {% include "notes/_thinking.html" with text="Reading all your notes…" %}
+    {% if answer %}
+    <div class="paper">
+      <p class="asked" dir="auto">{{ form.question.value }}</p>
+      <div class="ai" dir="auto"><span class="marker">{{ answer|linebreaksbr }}</span></div>
+      {% if sources %}
+      <h3>Found in</h3>
+      <div>{% for note in sources %}<a href="{% url 'note_detail' note.pk %}"><bdi>{{ note.title }}</bdi></a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

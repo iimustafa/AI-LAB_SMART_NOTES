@@ -1,13 +1,87 @@
 {% extends "notes/base.html" %}
 
-{% block content %}
-<h1>Smart Notes</h1>
+{% block body_class %}hero-page{% endblock %}
 
-<ul>
-  {% for note in notes %}
-    <li><a href="{% url 'note_detail' note.pk %}">{{ note.title }}</a></li>
-  {% empty %}
-    <li>No notes found.</li>
-  {% endfor %}
-</ul>
+{% block banner %}
+<div class="hero">
+  <div class="hero-text">
+    <h1>Notes that answer back</h1>
+    <p>Write it down once. Then search it, ask it questions, and mix it into new ideas.</p>
+    <form method="get" class="search" role="search">
+      <input type="search" id="search" name="q" value="{{ query }}" placeholder="Search titles and text" aria-label="Search notes" aria-keyshortcuts="/" dir="auto" autocomplete="off">
+      <button type="submit" class="primary">Search</button>
+    </form>
+  </div>
+  <div class="scene" aria-hidden="true">
+    <div class="sheet back"><b></b><i></i><i></i><i></i></div>
+    <div class="sheet front">
+      <strong>Team meeting</strong>
+      <i></i><i></i><i class="short"></i>
+      <p>Who designs the home page?</p>
+      <span class="marker">Sara will design it.</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="news-line">
+  <h2 class="section-title">Your notes</h2>
+  <form method="post" action="{% url 'check_news' %}" id="news-form" data-ai="#news-status #results">
+    {% csrf_token %}
+    <span class="quiet" id="news-status" tabindex="-1">AI model news: {% if news_check %}checked {{ news_check.checked_at|timesince }} ago{% else %}not checked yet{% endif %}</span>
+    <button type="submit">Check now</button>
+  </form>
+</div>
+<div id="results">
+  {% if not query %}
+  <nav class="filters" aria-label="Filter notes">
+    <a href="{% url 'note_list' %}" {% if not show %}aria-current="page"{% endif %}>All</a>
+    <a href="?show=mine" {% if show == 'mine' %}aria-current="page"{% endif %}>My notes</a>
+    <a href="?show=news" {% if show == 'news' %}aria-current="page"{% endif %}>AI news</a>
+  </nav>
+  {% endif %}
+  <p class="quiet" role="status">
+    {% if query %}{{ notes|length }} result{{ notes|length|pluralize }} for “<bdi>{{ query }}</bdi>”. <a href="{% url 'note_list' %}">Show all notes</a>
+    {% elif notes %}{{ notes|length }} note{{ notes|length|pluralize }}{% endif %}
+  </p>
+
+  {% if notes %}
+  <ul class="cards">
+    {% for note in notes %}
+    <li{% if forloop.first and not query %} class="feature"{% endif %}>
+      <article class="card">
+        {% include "notes/_picture.html" %}
+        <div class="card-text">
+        <h2 dir="auto"><a href="{% url 'note_detail' note.pk %}" style="view-transition-name: note-{{ note.pk }}">{{ note.title }}</a></h2>
+        <p class="preview" dir="auto">{{ note.body|truncatewords:80 }}</p>
+        <div class="row">
+          {% with day=note.published_on|default:note.created_at %}<time datetime="{{ day|date:'Y-m-d' }}">{{ day|date:"j M Y" }}</time>{% endwith %}
+          {% for tag in note.tags|slice:":3" %}<bdi class="tag">{{ tag }}</bdi>{% endfor %}
+        </div>
+        </div>
+      </article>
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif query %}
+  <div class="empty"><h2>No notes found</h2><p class="quiet">Try a shorter word, or let the AI look for the meaning.</p><a class="button" href="{% url 'ask_notes' %}">Ask my notes</a></div>
+  {% elif show == 'news' %}
+  <div class="empty"><h2>No AI news yet</h2><p class="quiet">Press “Check now” to look for new AI models.</p></div>
+  {% else %}
+  <div class="empty"><h2>No notes yet</h2><p class="quiet">Write your first one. The AI can then summarize it, tag it and answer questions about it.</p><a class="button primary" href="{% url 'note_create' %}">Write a note</a></div>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Do more with your notes</h2>
+<div class="tiles">
+  <a class="tile" href="{% url 'ask_notes' %}">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10h32v22H22l-8 7v-7H8z"/><path d="M16 18h16M16 24h10"/></svg>
+    <span><strong>Ask my notes</strong>One question, answered from everything you wrote.</span>
+  </a>
+  <a class="tile" href="{% url 'idea_mixer' %}">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 15l17-5 6 20-17 5z"/><path d="M27 13l14 4-6 20-15-4"/></svg>
+    <span><strong>Idea mixer</strong>Two notes go in, one new idea comes out.</span>
+  </a>
+</div>
 {% endblock %}

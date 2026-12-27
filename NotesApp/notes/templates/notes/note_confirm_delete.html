@@ -1,0 +1,15 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Delete note{% endblock %}
+
+{% block content %}
+<div class="narrow paper">
+  <h1>Delete this note?</h1>
+  <p class="body">“<bdi>{{ note.title }}</bdi>” will be gone for good.</p>
+  <form method="post" class="row">
+    {% csrf_token %}
+    <a class="button" href="{% url 'note_detail' note.pk %}">Keep it</a>
+    <button type="submit" class="danger primary">Delete note</button>
+  </form>
+</div>
+{% endblock %}

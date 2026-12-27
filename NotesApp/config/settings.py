@@ -10,10 +10,20 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Read secrets such as GEMINI_API_KEY from NotesApp/.env (never commit that file)
+load_dotenv(BASE_DIR / ".env")
+
+# Used by notes/ai.py
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+AI_MODEL = os.environ.get("AI_MODEL", "gemini-3.5-flash-lite")
 
 
 # Quick-start development settings - unsuitable for production
